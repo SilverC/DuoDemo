@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using DuoDemo.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -32,12 +33,14 @@ namespace DuoDemo.Tests
             });
         }
 
-        public void InitializeDatabase()
+        protected override TestServer CreateServer(IWebHostBuilder builder)
         {
-            using (var scope = Server.Host.Services.CreateScope())
+            var server = base.CreateServer(builder);
+            using (var scope = server.Host.Services.CreateScope())
             {
                 scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.EnsureCreated();
             }
+            return server;
         }
 
         protected override void Dispose(bool disposing)
@@ -57,7 +60,6 @@ namespace DuoDemo.Tests
         public ApplicationSmokeTests(ApplicationFactory factory)
         {
             this.factory = factory;
-            factory.InitializeDatabase();
         }
 
         private HttpClient CreateClient()
